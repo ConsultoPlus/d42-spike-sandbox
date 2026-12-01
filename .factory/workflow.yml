@@ -1,0 +1,17 @@
+# The workflow rules for the D42 sandbox (Code Factory WI-56). The factory CLI reads them, and the dev dispatcher works
+# this repository's items (WI-07 quickstart §3). The default lanes apply: D42's seven stages, agents in the working
+# stages, a person approving plans and reviews in the complex or risky lane. A change to this file is high risk (D42).
+version: 1
+
+# ConsultoPlus project #3, "D42 spike".
+board:
+  owner: ConsultoPlus
+  project: 3
+
+# Placeholder portal org and app for dev's events: the sandbox isn't registered in the portal.
+portal:
+  org: 00000000-0000-4000-8000-00000000d420
+  app: 00000000-0000-4000-8000-00000000d421
+
+# Who `escalate --to org-owner` mentions (the monthly spend cap).
+orgOwner: dopy911
