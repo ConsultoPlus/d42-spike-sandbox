@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain. One remains: Q1 (keep or remove the existing `ok` field). The spec follows the request's literal body until it is answered.
+- [x] No [NEEDS CLARIFICATION] markers remain. Q1 (keep or remove the existing `ok` field) was answered by the owner: kept (spec, Clarifications, 2026-12-02).
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Q1 is open and needs the owner's answer before the task is implemented; it changes whether this is a breaking change.
-- The request says "add", but `GET /health` exists with body `{ "ok": true }` (`src/app.js` line 20). The spec treats it as a change to an existing route.
+- Q1 is answered (B: `ok` is kept; `status` and `version` are added). No field is removed, but the response shape changes, which principle 5 counts as breaking; the spec's Breaking changes section calls it out.
+- The request says "add", but `GET /health` exists with body `{ "ok": true }` (`src/app.js` line 20). The spec treats it as a change to an existing route. The resulting body, `{"ok":true,"status":"ok","version":"<app version>"}`, differs from the request's literal example by the owner's decision.

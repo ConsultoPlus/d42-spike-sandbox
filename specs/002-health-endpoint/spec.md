@@ -3,9 +3,15 @@
 **Feature Branch**: `cr/CR-005-health-endpoint`
 **Created**: 2026-12-02
 **Status**: Draft
-**Input**: User description: "CR-005: Add a health endpoint. What we want: `GET /health` returns `200 {"status":"ok","version":"<app version>"}`. No authentication. Out of scope: database or dependency checks."
+**Input**: User description: "CR-005: Add a health endpoint. What we want: `GET /health` returns `200 {"status":"ok","version":"<app version>"}`. No authentication. Out of scope: database or dependency checks." The owner settled one question on it (see Clarifications): the existing `ok` field is kept, so the body is `{"ok":true,"status":"ok","version":"<app version>"}`, not the request's literal body.
 
-**Reading the request against the code**: `GET /health` already exists. `src/app.js` has `if (req.method === "GET" && pathname === "/health") return send(res, 200, { ok: true });`, `test/app.test.js` asserts `{ ok: true }`, and `README.md` documents `{ "ok": true }`. The request says "add", but what it asks for is a **change of the response body** of an existing route, which is a breaking change (constitution principle 5; see "Breaking changes"). Spec 001 says `/health` "MUST NOT change" (001 FR-014) and lists it as "Unchanged" in `specs/001-postgres-tags/contracts/api.md`. This change amends that for `/health` only.
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: Is the existing `ok` field removed or kept? → A: B, kept; `status` and `version` are added. The body is `{"ok":true,"status":"ok","version":"<app version>"}`. Answered by the owner on the item's thread.
+
+**Reading the request against the code**: `GET /health` already exists. `src/app.js` has `if (req.method === "GET" && pathname === "/health") return send(res, 200, { ok: true });`, `test/app.test.js` asserts `{ ok: true }`, and `README.md` documents `{ "ok": true }`. The request says "add", but what it asks for is a **change of the response body** of an existing route: it gains two fields and keeps `ok`. Under constitution principle 5 a change of response shape is a breaking change, called out here even though no field is removed (see "Breaking changes"). Spec 001 says `/health` "MUST NOT change" (001 FR-014) and lists it as "Unchanged" in `specs/001-postgres-tags/contracts/api.md`. This change amends that for `/health` only.
 
 **Supersedes**: this spec (002) supersedes spec 001 FR-014 (`specs/001-postgres-tags/spec.md:88`, "Existing behaviour not listed here (title required, ids, 404 for unknown id, `/health`) MUST NOT change") and `specs/001-postgres-tags/contracts/api.md:3` ("Unchanged: `GET /health`, ...") **for `/health` only**. Everything else in 001 FR-014 and in that contract line still holds. Spec 001 is not edited; where the two disagree about `/health`, 002 wins.
 
@@ -21,7 +27,7 @@ An operator, or a monitoring probe, calls `GET /health` and gets `200` with a bo
 
 **Acceptance Scenarios**:
 
-1. **Given** the API is running, **When** `GET /health`, **Then** 200 and the body is `{"status":"ok","version":"<app version>"}`, as JSON.
+1. **Given** the API is running, **When** `GET /health`, **Then** 200 and the body is `{"ok":true,"status":"ok","version":"<app version>"}`, as JSON.
 2. **Given** the app version in `package.json` is `0.1.0`, **When** `GET /health`, **Then** `version` is `"0.1.0"`.
 3. **Given** a different version in `package.json` at start, **When** `GET /health`, **Then** `version` is that value (nothing hard-coded in the endpoint or its tests). Because `src/app.js` reads the version once at load, this scenario is covered at the `readVersion(url)` level (a test points it at a temporary `package.json` with another version), not by restarting the app with a different file; see plan, Tests.
 
@@ -52,7 +58,7 @@ A probe calls `GET /health` with no credentials, and the answer does not depend 
 
 ### Functional Requirements
 
-- **FR-001** (conditional on Q1, pending): `GET /health` MUST return 200 with the JSON body `{"status":"ok","version":"<app version>"}`. [NEEDS CLARIFICATION: Q1, whether the existing `ok` field is removed (option A) or kept next to the new fields (option B, body `{"ok":true,"status":"ok","version":"<app version>"}`). The text above is option A, the request's literal body, and is the assumed default only until Q1 is answered; it is not settled. Under option B this requirement, SC-001 and the Breaking changes section are rewritten (plan: "If Q1 = B").]
+- **FR-001**: `GET /health` MUST return 200 with the JSON body `{"ok":true,"status":"ok","version":"<app version>"}`. The existing `ok` field is kept (Clarifications, 2026-12-02).
 - **FR-002**: `<app version>` MUST be the `version` field of the app's `package.json`, as a string, read when the app starts.
 - **FR-003**: `GET /health` MUST NOT require authentication or any credential.
 - **FR-004**: `GET /health` MUST NOT check the database or any other dependency. Its answer MUST NOT depend on the store.
@@ -60,10 +66,11 @@ A probe calls `GET /health` with no credentials, and the answer does not depend 
 
 ### Breaking changes (constitution principle 5)
 
-`GET /health` returns `{ "ok": true }` today (`src/app.js`, `test/app.test.js`, `README.md`). With this change (option A, assumed and pending Q1):
+`GET /health` returns `{ "ok": true }` today (`src/app.js`, `test/app.test.js`, `README.md`). This change alters the response shape, which principle 5 counts as a breaking change. No field is removed:
 
-- The body becomes `{"status":"ok","version":"<app version>"}`. The `ok` field is removed (if Q1 is answered "keep it", this becomes an additive change and this section shrinks to "a new `status` and `version`"). A client that reads `ok` stops working.
+- The body becomes `{"ok":true,"status":"ok","version":"<app version>"}`: `ok` is kept, and `status` and `version` are added. A client that reads `ok` keeps working. A client that compares the whole body to `{ "ok": true }` would see the difference.
 - The status code stays 200.
+- `ok` and `status` carry the same information; both are kept on the owner's decision (Clarifications).
 
 No client of `/health` exists in this repository: a search for `health` finds only the route in `src/app.js`, its test, the README row, and the `--health-cmd` options of the PostgreSQL service container in `.github/workflows/ci.yml`, which probe PostgreSQL and not this API. Clients outside the repository are not known.
 
@@ -75,7 +82,7 @@ None. The endpoint reads one value (the app version) and stores nothing.
 
 ### Measurable Outcomes
 
-- **SC-001**: `GET /health` on a running API returns 200 and exactly the two fields `status` (`"ok"`) and `version`, in 100% of requests (option A; pending Q1).
+- **SC-001**: `GET /health` on a running API returns 200 and exactly the three fields `ok` (`true`), `status` (`"ok"`) and `version`, in 100% of requests.
 - **SC-002**: The returned `version` equals the `version` in `package.json` for the running build, in 100% of requests.
 - **SC-003**: A request with no credentials gets the same answer as any other, and the answer is the same whichever store is in use or whether it is healthy.
 - **SC-004**: Every route other than `GET /health` behaves as before: the existing tests pass unchanged, apart from the `/health` assertion.
@@ -91,9 +98,4 @@ None. The endpoint reads one value (the app version) and stores nothing.
 
 ## Open questions
 
-- **Q1 [NEEDS CLARIFICATION]**: Is the existing `ok: true` field removed or kept?
-
-  | Option | Body | Implications |
-  |---|---|---|
-  | A (assumed, the request's literal text) | `{"status":"ok","version":"0.1.0"}` | Breaking for any client reading `ok`. Update `test/app.test.js` and the README row. |
-  | B | `{"ok":true,"status":"ok","version":"0.1.0"}` | Not breaking. Two fields say the same thing; the body no longer matches the request's example exactly. |
+None. Q1 (is the existing `ok` field removed or kept) was answered by the owner: kept (see Clarifications).

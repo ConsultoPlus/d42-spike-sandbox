@@ -23,4 +23,4 @@ Read `version` from `package.json` with `node:fs` `readFileSync` once at load, i
 
 ## Open
 
-Q1 in the spec (keep or remove the `ok` field) is not a research question; it needs the owner.
+Nothing. Q1 in the spec (keep or remove the `ok` field) was not a research question; the owner answered it: kept (spec, Clarifications, 2026-12-02).

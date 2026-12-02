@@ -10,11 +10,11 @@ No authentication, no query parameters used, no store access.
 
 | Case | Status | Body |
 |---|---|---|
-| any `GET /health` | 200 | `{ "status": "ok", "version": "<package.json version>" }`, `content-type: application/json` |
+| any `GET /health` | 200 | `{ "ok": true, "status": "ok", "version": "<package.json version>" }`, `content-type: application/json` |
 | any other method on `/health` (for example `POST`) | 404 | `{ "error": "not found" }` (unchanged) |
 | `HEAD /health` | 404 | `{ "error": "not found" }` (unchanged; the route matches `GET` only. Making `HEAD` answer 200 is out of scope) |
 | `/health/` or any other path | 404 | `{ "error": "not found" }` (unchanged) |
 
-Was: `200 { "ok": true }`. Under option A (assumed, pending Q1) the `ok` field is removed: **breaking** for clients that read it. Under option B this paragraph, the table row and the example change: the body is `{ "ok": true, "status": "ok", "version": "<…>" }`, nothing is removed, and the change is additive ("Was" becomes "`ok` is kept; `status` and `version` are added").
+Was: `200 { "ok": true }`. Now: `ok` is kept; `status` and `version` are added. No field is removed, but the response shape changes, which constitution principle 5 counts as a breaking change (decided by the owner, spec Clarifications, 2026-12-02).
 
-Example (option A): `{ "status": "ok", "version": "0.1.0" }`. Option B: `{ "ok": true, "status": "ok", "version": "0.1.0" }`.
+Example: `{ "ok": true, "status": "ok", "version": "0.1.0" }`.
