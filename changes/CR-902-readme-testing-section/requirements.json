@@ -1,0 +1,11 @@
+[
+  {
+    "id": "REQ-2",
+    "kind": "new",
+    "text": "The README MUST have a Testing section giving the command that runs the tests and what it needs (for example a database).",
+    "acceptance": [
+      "The README has a Testing section",
+      "The command it gives runs the test suite"
+    ]
+  }
+]

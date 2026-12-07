@@ -1,0 +1,7 @@
+{
+  "confirmation": "67b863e1-21f8-4369-9a2e-897e59e1de92",
+  "confirmedBy": "00000000-0000-4000-8000-0000000000a1",
+  "requirementIds": {
+    "REQ-NEW-1": "REQ-2"
+  }
+}
