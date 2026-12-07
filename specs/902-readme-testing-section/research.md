@@ -39,3 +39,36 @@ Nothing here is decided. REQ-2 is the only confirmed requirement, and these poin
 - **Docs only**: the chat confirmed it (`changes/CR-902-readme-testing-section/conversation.md:9`). The spec requires only a `README.md` change.
 - **CI**: `ci.yml` already runs the tests against PostgreSQL 17 with `DATABASE_URL` set and `npm ci` first. `test/ci-env.test.js` makes CI fail if `DATABASE_URL` is empty, so the PostgreSQL tests cannot be skipped there by mistake.
 - **No other test tooling**: there is no `Makefile` and no `docker-compose.yml` in the repository, and `package.json` has only the `start` and `test` scripts.
+
+## Plan decisions
+
+Added at the plan stage. The questions above are kept as they were. Each decision stays inside REQ-2 and adds no scope; none needs the maker or the approver, so there is no blocker. Numbers D1 to D10 are those of `plan.md` "Decisions", where the plan's own checks are listed.
+
+### Question 1: REQ-2 and the living spec (D8)
+- **Decision**: the plan uses `REQ-2` as confirmed (`changes/CR-902-readme-testing-section/confirmation.json:5`) and does not renumber. Where the living spec is recorded is not a plan matter.
+- **Reason**: nothing in the repository collides with `REQ-2` (the only other `REQ-` ID is `REQ-1`, CR-901), nothing in the plan or tasks depends on where the living spec is, and the Spec 901 plan took the same position.
+
+### Question 2: how much of "what it needs" the section states (D3, D4, D5, D10)
+- **Decision**: option (b), with the database first, plus two facts about the database run: Node 24 or later; `npm ci` first; `DATABASE_URL`, optional, with CI's URL as the example; that a run without it passes with the PostgreSQL tests skipped; that the PostgreSQL tests drop, empty and re-create the `notes` table. One closing sentence says what CI runs. Option (c), a `docker run` recipe, is not included.
+- **Reason**: all of these are facts read in the code and checked: `package.json:6`; `npm test` exits 1 with `ERR_MODULE_NOT_FOUND` for `pg` before `npm ci` and 0 after it with `DATABASE_URL` unset (both run in planning); `test/postgres-store.test.js:7-11` and `:18-19`; `ci.yml:11-33`. A reader following the section on a fresh checkout hits `npm ci` first, so leaving it out would make "what it needs" untrue. The wipe warning is a property of the DB need: a reader given a `DATABASE_URL` instruction should be told the tests destroy that table. The `docker run` recipe is left out because it could not be run in planning (no Docker or PostgreSQL in the sandbox) while SC-002 says the section works "as written", and because it leans toward database tooling, which the spec puts out of scope. It can be asked for by the maker as its own requirement.
+
+### Question 3: the command, and the existing line (D1, D2)
+- **Decision**: option (a). The command is `npm test`. The existing `npm test        # node:test` line in "The app" is left exactly as it is.
+- **Reason**: `package.json:9` defines it, CI runs it (`ci.yml:33`) and the constitution names it (`constitution.md:8`). Shortening or removing the existing line (option b) edits another README section, which the spec lists as out of scope; and the two lines show the same command, so they cannot disagree on it. A different command (option c) has no basis in the repository.
+
+### Question 4: whether one command must run every test (D4)
+- **Decision**: option (a). The section gives `npm test` with `DATABASE_URL` set as the way to run the whole suite, and says what a run without it skips.
+- **Reason**: `npm test` is one command in both cases (it runs every file under `test/`), and the difference is only whether the PostgreSQL suite is skipped (`test/postgres-store.test.js:7-11`). Option (b) alone would let a reader think a green run without a database covers everything, and the constitution says database code is tested against a real PostgreSQL. Option (c) alone would hide that the command works without one (checked: exit 0).
+
+### Question 5: running a single test file (D6)
+- **Decision**: option (a). One command only; no subset line.
+- **Reason**: REQ-2 asks for "the command that runs the tests". A subset line is content beyond REQ-2 and the question itself says it would need the maker to ask for it. Not decided here, and not needed for REQ-2.
+
+### Question 6: how "the command it gives runs the test suite" is checked (D7)
+- **Decision**: option (a). A manual check by the reviewer, listed in `plan.md` "Tests" and in task T001. No test reads `README.md`.
+- **Reason**: option (b) adds a test file, but SC-003 says no file other than `README.md` is changed (outside this spec folder). CI already runs `npm ci` and `npm test` against PostgreSQL on every pull request, which is the same pair of commands the section gives. The with-a-database run could not be done in planning (no PostgreSQL in the sandbox), so the plan says so and leaves it to the reviewer and CI.
+
+### Other decisions
+- **Heading form (D9)**: `## Testing`, a Markdown heading, last in the file. The README so far has one heading and bold lead-ins (`**The app:**`); a lead-in is a paragraph label and would leave "a section headed Testing" arguable. Placing it last touches no existing line.
+- **Facts the plan found that the spec did not have**: `npm test` fails on a fresh checkout until `npm ci` has run (the `pg` import in `test/postgres-store.test.js:3` and `src/postgres-store.js:1`); the PostgreSQL tests drop the `notes` table (`test/postgres-store.test.js:18`). Both go in the section (D3, D4) as statements about the command, not as new requirements.
+- **Not touched**: the README line "Node 24 with no dependencies" (`README.md:3`) is out of date next to `pg` in `package.json`, but it is another section's wording and out of scope here.
