@@ -1,0 +1,11 @@
+[
+  {
+    "id": "REQ-1",
+    "kind": "new",
+    "text": "The API MUST answer GET /version with 200 and a JSON body { name, version } taken from package.json.",
+    "acceptance": [
+      "GET /version returns 200 with the name and version in package.json",
+      "The endpoint needs no authentication"
+    ]
+  }
+]
