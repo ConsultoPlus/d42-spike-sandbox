@@ -16,10 +16,10 @@ portal:
 # Who `escalate --to org-owner` mentions (the monthly spend cap).
 orgOwner: dopy911
 
-# The dispatcher's caps, the defaults except the Factory lead's per-turn budget: the intake chat gets it per session,
-# and at about 0.65 USD a reply, 1.5 USD covered only two replies (WI-26 T048 on dev, 2026-12-08).
+# The dispatcher's caps, the defaults. The intake chat has its own caps since ai-code-factory#176: sessionUsd (5 USD a
+# session) and makerDailyUsd (15 USD per maker per day), so the Factory lead's turn is back to 1.5 USD a reply.
 dispatch:
   turnUsd:
-    factory: 5
+    factory: 1.5
     developer: 1.5
     review: 1.5
