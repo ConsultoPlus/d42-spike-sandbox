@@ -19,6 +19,9 @@ orgOwner: dopy911
 # The dispatcher's caps, the defaults. The intake chat has its own caps since ai-code-factory#176: sessionUsd (5 USD a
 # session) and makerDailyUsd (15 USD per maker per day), so the Factory lead's turn is back to 1.5 USD a reply.
 dispatch:
+  # 10 USD a day on dev, raised from the 5 USD default on 2026-12-09: one full change request (intake, plan, review,
+  # code) runs about 4–5 USD. The dispatcher takes the strictest cap across its repositories, so both sandboxes set it.
+  dailyUsd: 10
   turnUsd:
     factory: 1.5
     developer: 1.5
