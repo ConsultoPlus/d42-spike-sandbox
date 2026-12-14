@@ -8,10 +8,11 @@ board:
   owner: ConsultoPlus
   project: 3
 
-# Placeholder portal org and app for dev's events: the sandbox isn't registered in the portal.
+# The portal org and app for dev's events: the "Factory test org" on dev, where this repository is its own app
+# (registered by register-app, ai-code-factory#252). wi52-test-portal is the org's other app (…d421).
 portal:
   org: 00000000-0000-4000-8000-00000000d420
-  app: 00000000-0000-4000-8000-00000000d421
+  app: 00000000-0000-4000-8000-00000000d422
 
 # Who `escalate --to org-owner` mentions (the monthly spend cap).
 orgOwner: dopy911
