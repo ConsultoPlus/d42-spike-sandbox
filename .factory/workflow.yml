@@ -24,6 +24,6 @@ dispatch:
   # code) runs about 4–5 USD. The dispatcher takes the strictest cap across its repositories, so both sandboxes set it.
   dailyUsd: 10
   turnUsd:
-    factory: 1.5
+    planner: 1.5
     developer: 1.5
     review: 1.5
